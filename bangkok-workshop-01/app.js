@@ -1,17 +1,24 @@
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
-function tabs(selector,attr,prefix){
- const bs=$$(selector);
- bs.forEach((b,n)=>{
-  function activate(){bs.forEach(x=>{const active=x===b;x.setAttribute('aria-selected',String(active));$('#'+prefix+x.dataset[attr]).hidden=!active;});}
-  b.addEventListener('click',activate);
-  b.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const k=e.key==='Home'?0:e.key==='End'?bs.length-1:(n+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;bs[k].focus();bs[k].click()}})
- })
-}
-tabs('[data-case]','case','case-');tabs('[data-area]','area','area-');
-const modal=$('#lightbox'), zoomImage=modal.querySelector('img');let lastZoom;
-document.addEventListener('click',e=>{let b=e.target.closest('[data-zoom]');if(!b)return;lastZoom=b;zoomImage.src=b.dataset.zoom;zoomImage.alt=b.querySelector('img')?.alt||'放大观察手稿';modal.showModal();modal.querySelector('.close').focus()});
-modal.querySelector('.close').addEventListener('click',()=>modal.close());modal.addEventListener('click',e=>{if(e.target===modal&&e.clientX>=0){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});modal.addEventListener('close',()=>lastZoom?.focus());
+const pages=$$('.page[data-page]'),nav=$$('[data-nav]'),stage=$('#stage'),prev=$('#prev'),next=$('#next'),status=$('#page-status'),progress=$('.progress');
+const titles=['开篇','研学摘要','实地调研','平面对读','本土市场','商圈分布','需求侧','在地产品','产品供给','吸收','超越','创造','获客战略','定量验证'];
+let current=0;
+const bars=pages.map((p,i)=>{const b=document.createElement('button');b.type='button';b.title=titles[i];b.setAttribute('aria-label','第'+(i+1)+'页 '+titles[i]);b.addEventListener('click',()=>go(i));progress.append(b);return b});
+function go(i){if(i<0||i>=pages.length)return;let id=pages[i].dataset.page;if(location.hash==='#'+id)render(i);else location.hash=id;}
+function readHash(){const id=decodeURIComponent(location.hash.slice(1))||'top';let i=pages.findIndex(p=>p.dataset.page===id);if(i<0&&id==='sources'){i=0;openDrawer('sources')}render(i<0?0:i);}
+function render(i){current=i;pages.forEach((p,j)=>p.hidden=j!==i);const p=pages[i];p.scrollTop=0;nav.forEach(a=>{const active=a.dataset.nav===p.dataset.group;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$$('[data-subgroup]').forEach(a=>{a.hidden=a.dataset.subgroup!==p.dataset.group;const exact=a.dataset.subpage===p.dataset.page;a.classList.toggle('selected',exact);if(exact)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});bars.forEach((b,j)=>{b.classList.toggle('visited',j<i);b.classList.toggle('current',j===i);if(j===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});prev.disabled=i===0;next.disabled=i===pages.length-1;$('#next-title').textContent=i<pages.length-1?titles[i+1]:'阅读结束';status.textContent=String(i+1).padStart(2,'0')+' / '+pages.length+' · '+titles[i];document.title='INS BANGKOK — Field Study 08 · '+titles[i];const active=nav.find(a=>a.classList.contains('active'));if(innerWidth<=900&&active){const holder=active.parentElement;holder.scrollLeft=Math.max(0,active.offsetLeft-holder.offsetLeft-holder.clientWidth/2+active.clientWidth/2)}}
+prev.onclick=()=>go(current-1);next.onclick=()=>go(current+1);addEventListener('hashchange',readHash);
+function activate(btn){const tabset=btn.closest('.tabset');if(!tabset)return;const id=btn.dataset.tab;tabset.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));tabset.querySelectorAll('[role="tabpanel"]').forEach(p=>p.hidden=p.id!==id);$$('[data-pick]').forEach(b=>b.classList.toggle('active',b.dataset.pick===id));}
+$$('[data-tab]').forEach(b=>{b.addEventListener('click',()=>activate(b));b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();e.stopPropagation();const all=Array.from(b.closest('.tabs').querySelectorAll('[data-tab]'));const i=all.indexOf(b);const j=e.key==='Home'?0:e.key==='End'?all.length-1:(i+(e.key==='ArrowRight'?1:-1)+all.length)%all.length;all[j].focus();activate(all[j])})});
+$$('[data-pick]').forEach(b=>b.addEventListener('click',()=>{const a=$('[data-tab="'+b.dataset.pick+'"]');if(a)activate(a)}));
+const lightbox=$('#lightbox'),drawer=$('#drawer');let lastFocus;
+function openDrawer(name){const t=$('#'+name+'-template');if(!t)return;if(drawer.open)drawer.close();lastFocus=document.activeElement;$('#drawer-content').replaceChildren(t.content.cloneNode(true));drawer.showModal();drawer.querySelector('.close').focus();}
+document.addEventListener('click',e=>{const modal=e.target.closest('[data-modal]');if(modal){openDrawer(modal.dataset.modal);return;}const b=e.target.closest('[data-zoom]');if(b){lastFocus=b;lightbox.querySelector('img').src=b.dataset.zoom;lightbox.querySelector('img').alt=b.querySelector('img').alt;lightbox.showModal();lightbox.querySelector('.close').focus();}});
+[lightbox,drawer].forEach(d=>{d.querySelector('.close').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target!==d)return;let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});d.addEventListener('close',()=>lastFocus?.focus())});
+document.addEventListener('keydown',e=>{if(lightbox.open||drawer.open||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('.tabs, input,textarea,select,[contenteditable]'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(current+(e.key==='ArrowRight'?1:-1));}});
+let touch;
+stage.addEventListener('touchstart',e=>{if(e.target.closest('button,a,.tabs,dialog')||e.touches.length!==1){touch=null;return;}touch={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};},{passive:true});
+stage.addEventListener('touchend',e=>{if(!touch)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;if(Math.abs(dx)>65&&Math.abs(dx)>1.6*Math.abs(dy)&&Date.now()-touch.t<850)go(current+(dx<0?1:-1));touch=null;},{passive:true});
 $$('img[data-remote]').forEach(im=>{const fail=()=>{im.hidden=true;im.nextElementSibling.hidden=false};im.addEventListener('error',fail);if(im.complete&&!im.naturalWidth)fail()});
-const sections=$$('[data-nav]').map(a=>$('#'+a.dataset.nav));let last='';
-function nav(){let cur=sections[0].id;for(let sec of sections){if(sec.getBoundingClientRect().top<=100)cur=sec.id}if(cur===last)return;last=cur;$$('[data-nav]').forEach(l=>{let yes=l.dataset.nav===cur;l.classList.toggle('active',yes);if(yes)l.setAttribute('aria-current','location');else l.removeAttribute('aria-current')});}
-addEventListener('scroll',nav,{passive:true});addEventListener('resize',nav);nav();
+$$('[data-test]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.test;$$('[data-test]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));$$('[data-test-panel]').forEach(p=>p.classList.toggle('test-active',p.dataset.testPanel===id));}));
+let wheelX=0,lastWheel=0;stage.addEventListener('wheel',e=>{if(e.target.closest('.tabs,button,a')||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.6||Math.abs(e.deltaX)<3)return;const now=Date.now();if(now-lastWheel<500){e.preventDefault();return;}wheelX+=e.deltaX;if(Math.abs(wheelX)>=55){e.preventDefault();go(current+(wheelX>0?1:-1));wheelX=0;lastWheel=now;}},{passive:false});
+readHash();
