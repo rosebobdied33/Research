@@ -401,3 +401,11 @@ dialog{border:1px solid #49394d;border-radius:4px;background:#211a28;color:var(-
 .r14-site-marker i{width:12px;height:12px;background:#edadd0;border:2px solid #fce7f6;transform:rotate(45deg);box-shadow:0 0 0 3px #875675}
 .r14-site-marker b{background:#e4aecb;color:#201320;border:1px solid #ffdfef;padding:4px 7px;font-size:11px;white-space:nowrap;line-height:1.1;border-radius:2px}
 .r14-map-page [data-map-view="focus"]>.r14-map-extra{flex:none}
+.r14-map-page [data-map-view="focus"] .district-side>.r14-map-extra{margin-top:8px;padding:10px 12px;font-size:12px;line-height:1.55}
+.r14-map-page [data-map-view="focus"] .r14-site-marker b{position:absolute;right:18px;bottom:18px}
+.r14-map-page [data-map-view="focus"] [data-label-key="emq"]{margin-top:-16px}
+.r14-map-page [data-map-view="focus"] [data-label-key="bts"]{margin-top:7px;margin-left:14px}
+.r14-map-page [data-map-view="focus"] [data-label-key="emp"]{margin-top:24px}
+.r14-map-page [data-map-view="focus"] [data-label-key="park"]{margin-top:8px}
+#venue-4 .venue-sketch{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+#venue-4 .r14-secondary-photo img{object-fit:cover}
