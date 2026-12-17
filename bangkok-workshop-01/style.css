@@ -409,3 +409,28 @@ dialog{border:1px solid #49394d;border-radius:4px;background:#211a28;color:var(-
 .r14-map-page [data-map-view="focus"] [data-label-key="park"]{margin-top:8px}
 #venue-4 .venue-sketch{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
 #venue-4 .r14-secondary-photo img{object-fit:cover}
+
+/* Field spread: full-width landscape plans, consistent visual and reading rhythm */
+#field .venue-layout{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:12px;height:100%;min-height:0}
+#field .venue-sketch.r15-visual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(54%,max(265px,calc(150vh - 810px))));gap:9px;padding:10px;align-items:stretch;justify-content:stretch;min-height:0;flex:0 0 auto}
+#field .venue-sketch.r15-two-photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+#field .venue-sketch.r15-visual>.v12-figure{height:auto;min-height:0;display:flex;flex-direction:column;margin:0;overflow:hidden}
+#field .venue-sketch.r15-landscape>.v12-figure{position:relative}
+#field .venue-sketch.r15-landscape>.v12-figure>img{position:absolute;inset:0 0 25px;width:100%;height:calc(100% - 25px);object-fit:cover;max-height:none}
+#field .venue-sketch.r15-landscape>.v12-figure figcaption{position:absolute;bottom:0;left:0;right:0;height:25px;display:flex;align-items:center}
+#field .venue-sketch.r15-visual>.plan{height:auto;width:100%;min-height:0;max-height:none;padding:4px;align-self:start;display:flex;flex-direction:column}
+#field .venue-sketch.r15-visual>.plan img{display:block;width:100%;height:auto;aspect-ratio:3/2;max-height:none;min-height:0;object-fit:contain;flex:0 0 auto}
+#field .venue-sketch.r15-visual>.plan span{padding:6px 5px 2px;min-height:21px;font-size:11px}
+#field .venue-sketch.r15-two-photos>.v12-figure{height:clamp(160px,34vh,318px)}
+#field .venue-sketch.r15-two-photos>.v12-figure img{width:100%;height:100%;min-height:0;flex:1;object-fit:cover}
+#field .venue-sketch.r15-visual>.fine{grid-column:1/-1;font-size:11.5px;line-height:1.35;margin:0;color:#cbbacc}
+#field .venue-info{display:grid;grid-template-columns:1.15fr 1fr .95fr;gap:10px;align-items:stretch;justify-content:stretch}
+#field .venue-info>*{min-width:0;margin:0;padding:12px;display:flex;flex-direction:column;gap:6px;justify-content:flex-start}
+#field .venue-info h3{font-size:21px;margin:0;line-height:1.15}
+#field .venue-info .venue-evidence strong{font-size:23px;margin:0;line-height:1.15}
+#field .venue-info p{font-size:12.5px;line-height:1.45;margin:0}
+#field .venue-info .note{background:#332638;border-left:3px solid #d3a0bf}
+#field .venue-info .note b{font-size:13px;color:#e1b4d0}
+@media(max-height:820px) and (min-width:951px){#field .venue-layout{gap:8px}#field .venue-sketch.r15-visual{padding:7px;gap:6px}#field .venue-info>*{padding:9px;gap:5px}#field .venue-info h3{font-size:18px}#field .venue-info .venue-evidence strong{font-size:20px}#field .venue-info p{font-size:12px}}
+@media(max-width:950px){#field .venue-layout{height:auto;justify-content:flex-start}#field .venue-sketch.r15-visual{grid-template-columns:repeat(2,minmax(0,1fr))}#field .venue-info{grid-template-columns:1fr 1fr}#field .venue-info .note{grid-column:1/-1}}
+@media(max-width:560px){#field .venue-sketch.r15-visual,#field .venue-sketch.r15-two-photos{grid-template-columns:1fr}#field .venue-sketch.r15-landscape>.v12-figure{height:190px}#field .venue-sketch.r15-two-photos>.v12-figure{height:190px}#field .venue-info{grid-template-columns:1fr}#field .venue-info .note{grid-column:auto}}
